@@ -16,6 +16,7 @@ typedef struct options {
     std::vector<std::string> interface;
     int frequency;
     bool verbose;
+    int cpu_count;
 } options_t;
 
 extern options_t options;

@@ -51,6 +51,9 @@ int main(int argc, char** argv)
     app.add_flag("-v,--verbose", options.verbose,
         "Enable verbose output")
         ->default_val(false);
+    app.add_flag("-c,--cpu-count", options.cpu_count,
+        "Number of CPUs")
+        ->default_val(libbpf_num_possible_cpus());
 
     CLI11_PARSE(app, argc, argv);
 

@@ -35,7 +35,7 @@
 #define FOREACH_RAPL_DOMAIN(i) for (size_t i = 0; i < RAPL_DOMAINS_MAX; i++)
 
 UserspaceLoader::UserspaceLoader()
-    : _cpu_count(libbpf_num_possible_cpus())
+    : _cpu_count(options.cpu_count)
     , _data(_cpu_count)
 {
     /* Initialize all CPUIteratorBPF objects */
