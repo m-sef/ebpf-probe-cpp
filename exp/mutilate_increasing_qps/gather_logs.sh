@@ -2,10 +2,10 @@
 
 SCRIPT_DIR=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
 
-LEADER=slmoore@c220g2-011019.wisc.cloudlab.us
-MEMCACHED=slmoore@c220g2-011020.wisc.cloudlab.us
-AGENT1=slmoore@c220g2-011015.wisc.cloudlab.us
-AGENT2=slmoore@c220g2-011016.wisc.cloudlab.us
+LEADER=slmoore@apt096.apt.emulab.net
+MEMCACHED=slmoore@apt104.apt.emulab.net
+AGENT1=slmoore@apt095.apt.emulab.net
+AGENT2=slmoore@apt120.apt.emulab.net
 
 scp $LEADER:/tmp/leader.log $SCRIPT_DIR/results/
 scp $MEMCACHED:/tmp/summary.log $SCRIPT_DIR/results/
