@@ -31,14 +31,18 @@ taskset -c 0 mutilate --binary -s 10.10.1.1:11211 --noload --agent={10.10.1.2,10
 ### worker0
 ```bash
 sudo systemctl stop containerd && sudo systemctl disable containerd
+sudo systemctl stop memcached && sudo systemctl disable memcached
 
-# Run bare-metal Memcached
-taskset -c 0-19 memcached -t 20 -m 32G -c 8192 -b 8192 -p 11211 -u nobody -B binary
+# Run bare-metal Memcached on ALL cores
+taskset -c 0-19 memcached -t 20 -m 32G -c 8192 -b 8192 -p 11211 -u nobody -B binary &> /dev/null &
+
+# OR run bare-metal Memcached on the first NUMA node for the first 9 cores
+numactl --physcpubind=0-8 --membind=0 memcached -t 20 -m 32G -c 8192 -b 8192 -p 11211 -u nobody -B binary &> /dev/null &
 
 # Run eBPF Probe on the node's main interface and set sample frequency to every millisecond (1000 times a second)
 sudo ./build/ebpf_probe --interface=${WORKER0_IF} --frequency=1000 &> /dev/null &
 
-sudo ./scripts/gather_data.py --interval=100 >> /tmp/summary.log
+sudo ./scripts/gather_data.py --interval=10 >> /tmp/summary.log
 ```
 
 ### worker1 & worker2
