@@ -1,5 +1,4 @@
-# ebpf-probe
-
+# eBPF Probe
 A low-overhead eBPF-based monitoring program designed to collect and expose low-level system metrics (e.g. received and transmitted bytes/packets, total instructions processed per CPU, etc.) under the Linux sys psuedo filesystem.
 
 ## Requirements
