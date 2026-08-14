@@ -87,6 +87,10 @@ llvm-objdump --disassemble --no-show-raw-insn ${BPF_OBJECT}
 llvm-readelf -s ${BPF_OBJECT}
 ```
 
+## Architecture
+
+See [ARCHITECTURE](ARCHITECTURE.md).
+
 ## License
 
 See [LICENSE](LICENSE).
