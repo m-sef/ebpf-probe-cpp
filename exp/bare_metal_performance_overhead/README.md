@@ -1,4 +1,4 @@
-# ebpf-probe/exp/performance_overhead
+# Bare Metal Performance Overhead
 
 Observing the performance overhead of running and not running eBPF Probe alongside a Memcached server, using Mutilate as a workload generator.
 
@@ -11,17 +11,21 @@ Observing the performance overhead of running and not running eBPF Probe alongsi
 | worker1 | 10.10.1.2 | Ubuntu 24.04 | CloudLab c220g2 | Mutilate Agent 1 |
 | worker2 | 10.10.1.3 | Ubuntu 24.04 | CloudLab c220g2 | Mutilate Agent 2 |
 
-__Hyperthreading and Turbo Boost is disabled on all nodes, irqbalance is untouched__
+__Hyperthreading and Turbo Boost is disabled on all nodes__
 
 __CPU Governer is set "performance" on all nodes__
 
+__Intentionally disable irqbalance if it is not already__
+
+## Setup
+
 ### master
 ```bash
-# Pull mutilate workload generator docker image
-sudo docker pull ghcr.io/m-sef/mutilate:latest
-
-# 'Sleep infinity' so that this container can be used later using 'docker exec'
-sudo docker run --detach --network host ghcr.io/m-sef/mutilate:latest sleep infinity
+cd /local/
+git clone https://github.com/m-sef/mutilate.git
+cd mutilate/
+sudo apt install -y libevent-dev gengetopt libzmq3-dev scons
+scons
 
 # Load key, value pairs on Memcached server
 sudo docker exec ${CONTAINER_NAME} taskset -c 0 mutilate -vv --binary -s 10.10.1.1:11211 --loadonly -K fb_key -V fb_value
@@ -32,9 +36,20 @@ sudo docker exec ${CONTAINER_NAME} taskset -c 0 mutilate --binary -s 10.10.1.1:1
 
 ### worker0
 ```bash
-# Pull and run memcached docker image
-sudo docker pull memcached:1.6-alpine
-sudo docker run --detach --network host memcached:1.6-alpine -t 20 -m 32G -c 8192 -b 8192 -p 11211 -u nobody -B binary
+# Download Memcached, disable service so that it can be run manually
+sudo apt-get install -y memcached
+sudo systemctl disable memcached
+sudo systemctl stop memcached
+
+# Build eBPF Probe
+cd /local/
+git clone https://github.com/m-sef/ebpf-probe-cpp.git
+cd ebpf-probe-cpp/
+sudo ./scripts/install_dependencies.sh
+mkdir build
+cd build
+cmake ..
+make -j
 
 # Run eBPF Probe on the node's main interface and set sample frequency to 6000 times a second
 sudo ./build/ebpf_probe --interface=${WORKER0_IF} --frequency=6000
@@ -42,9 +57,9 @@ sudo ./build/ebpf_probe --interface=${WORKER0_IF} --frequency=6000
 
 ### worker1 & worker2
 ```bash
-# Pull mutilate workload generator docker image
-sudo docker pull ghcr.io/m-sef/mutilate:latest
-
-# Run mutilate workload generator as agent
-sudo docker run --detach --network host ghcr.io/m-sef/mutilate:latest mutilate --agentmode --threads=16
+cd /local/
+git clone https://github.com/m-sef/mutilate.git
+cd mutilate/
+sudo apt install -y libevent-dev gengetopt libzmq3-dev scons
+scons
 ```
